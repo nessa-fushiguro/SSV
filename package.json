@@ -1,0 +1,19 @@
+{
+  "name": "ssv",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node --env-file=.env src/index.js",
+    "test": "node --test tests/unit.test.js",
+    "test:integration": "node --env-file=.env --test tests/integration.test.js",
+    "test:performance": "node --env-file=.env --test tests/performance.test.js"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "express": "^5.1.0",
+    "mongoose": "^8.16.0"
+  }
+}

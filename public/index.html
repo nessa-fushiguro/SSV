@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="es">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>SSV | Seguro médico
+    </title>
+    <link rel="stylesheet" href="/style.css">
+    <header>
+        <b>SSV</b> <span>Seguro médico privado</span>
+    </header>
+    <main>
+        <p id="notice" role="status"></p>
+        <section id="access">
+            <h1>Acceso al sistema</h1>
+            <div class="grid">
+                <form id="login">
+                    <h2>Iniciar sesión</h2>
+                    <label>Correo<input name="email" type="email" required></label>
+                    <label>Contraseña<input name="password" type="password" required></label>
+                    <button>Ingresar</button>
+                </form>
+                <form id="register">
+                    <h2>Solicitar afiliación</h2>
+                    <label>Nombre<input name="name" required></label>
+                    <label>Cédula<input name="cedula" pattern="[0-9]{10}" required></label>
+                    <label>Correo<input name="email" type="email" required></label>
+                    <label>Contraseña<input name="password" type="password" minlength="8" required></label>
+                    <button>Registrarse</button>
+                </form>
+            </div>
+        </section>
+        <section id="dashboard" hidden>
+            <div class="bar">
+                <h1 id="heading"></h1>
+                <button id="logout">Cerrar sesión</button>
+            </div>
+            <div id="panels" class="grid">
+            </div>
+        </section>
+    </main>
+    <script type="module" src="/app.js"></script>
+</html>
+

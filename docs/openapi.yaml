@@ -1,0 +1,1333 @@
+openapi: 3.1.0
+info:
+  title: SSV API
+  version: 0.1.0
+  description: Incremento académico. Horas de entrada HH:mm; horas persistidas y devueltas
+    en registros como minutos desde medianoche (Ecuador continental UTC-05). Pagos
+    del mes actual.
+servers:
+- url: http://localhost:3000/api
+security:
+- bearerAuth: []
+paths:
+  /auth/register:
+    post:
+      summary: 'CU01: registrar afiliado pendiente'
+      responses:
+        '201':
+          description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Account'
+        '400':
+          description: Datos inválidos
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: Datos inválidos
+        '409':
+          description: Conflicto, duplicado o estado incompatible
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: Conflicto, duplicado o estado incompatible
+        '413':
+          description: Solicitud demasiado grande
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: Solicitud demasiado grande
+        '500':
+          description: Error interno
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: Error interno
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Register'
+            example:
+              name: Usuario demo
+              cedula: '1234567890'
+              email: usuario@ssv.test
+              password: Demo12345
+  /auth/login:
+    post:
+      summary: Iniciar sesión
+      responses:
+        '200':
+          description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Session'
+        '400':
+          description: Datos inválidos
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: Datos inválidos
+        '401':
+          description: Credenciales o sesión inválidas
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: Credenciales o sesión inválidas
+        '413':
+          description: Solicitud demasiado grande
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: Solicitud demasiado grande
+        '500':
+          description: Error interno
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: Error interno
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Login'
+            example:
+              email: usuario@ssv.test
+              password: Demo12345
+  /auth/me:
+    get:
+      summary: Consultar cuenta propia
+      responses:
+        '200':
+          description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Account'
+        '401':
+          description: Credenciales o sesión inválidas
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: Credenciales o sesión inválidas
+        '500':
+          description: Error interno
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: Error interno
+  /auth/logout:
+    post:
+      summary: Cerrar sesión
+      responses:
+        '200':
+          description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ok'
+        '401':
+          description: Credenciales o sesión inválidas
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: Credenciales o sesión inválidas
+        '500':
+          description: Error interno
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: Error interno
+  /afiliados:
+    get:
+      summary: 'Administrador: listar solicitudes'
+      responses:
+        '200':
+          description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Account'
+        '401':
+          description: Credenciales o sesión inválidas
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: Credenciales o sesión inválidas
+        '403':
+          description: Rol o condición de negocio no autorizada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: Rol o condición de negocio no autorizada
+        '500':
+          description: Error interno
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: Error interno
+  /afiliados/{id}:
+    patch:
+      summary: 'Administrador: resolver afiliación pendiente'
+      responses:
+        '200':
+          description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Account'
+        '400':
+          description: Datos inválidos
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: Datos inválidos
+        '401':
+          description: Credenciales o sesión inválidas
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: Credenciales o sesión inválidas
+        '403':
+          description: Rol o condición de negocio no autorizada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: Rol o condición de negocio no autorizada
+        '409':
+          description: Conflicto, duplicado o estado incompatible
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: Conflicto, duplicado o estado incompatible
+        '413':
+          description: Solicitud demasiado grande
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: Solicitud demasiado grande
+        '500':
+          description: Error interno
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: Error interno
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Decision'
+            example: &id002
+              status: aprobado
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: &id001
+          type: string
+          pattern: ^[a-fA-F0-9]{24}$
+  /clinicas:
+    get:
+      summary: Consultar clínicas activas
+      responses:
+        '200':
+          description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Clinic'
+        '401':
+          description: Credenciales o sesión inválidas
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: Credenciales o sesión inválidas
+        '500':
+          description: Error interno
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: Error interno
+    post:
+      summary: 'Administrador: registrar clínica'
+      responses:
+        '201':
+          description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Clinic'
+        '400':
+          description: Datos inválidos
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: Datos inválidos
+        '401':
+          description: Credenciales o sesión inválidas
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: Credenciales o sesión inválidas
+        '403':
+          description: Rol o condición de negocio no autorizada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: Rol o condición de negocio no autorizada
+        '413':
+          description: Solicitud demasiado grande
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: Solicitud demasiado grande
+        '500':
+          description: Error interno
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: Error interno
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ClinicInput'
+            example:
+              name: Clínica demo
+              address: Centro
+              start: 08:00
+              end: '17:00'
+  /especialistas:
+    get:
+      summary: Consultar especialistas, opcionalmente por clínica
+      responses:
+        '200':
+          description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Specialist'
+        '400':
+          description: Datos inválidos
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: Datos inválidos
+        '401':
+          description: Credenciales o sesión inválidas
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: Credenciales o sesión inválidas
+        '500':
+          description: Error interno
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: Error interno
+      parameters:
+      - name: clinic
+        in: query
+        required: false
+        schema: *id001
+    post:
+      summary: 'Administrador: registrar especialista'
+      responses:
+        '201':
+          description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Account'
+        '400':
+          description: Datos inválidos
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: Datos inválidos
+        '401':
+          description: Credenciales o sesión inválidas
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: Credenciales o sesión inválidas
+        '403':
+          description: Rol o condición de negocio no autorizada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: Rol o condición de negocio no autorizada
+        '409':
+          description: Conflicto, duplicado o estado incompatible
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: Conflicto, duplicado o estado incompatible
+        '413':
+          description: Solicitud demasiado grande
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: Solicitud demasiado grande
+        '500':
+          description: Error interno
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: Error interno
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SpecialistInput'
+            example:
+              name: Especialista demo
+              email: med@ssv.test
+              password: Demo12345
+              specialty: Medicina general
+  /asignaciones:
+    post:
+      summary: 'Administrador: asociar especialista a clínica'
+      responses:
+        '201':
+          description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Assignment'
+        '400':
+          description: Datos inválidos
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: Datos inválidos
+        '401':
+          description: Credenciales o sesión inválidas
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: Credenciales o sesión inválidas
+        '403':
+          description: Rol o condición de negocio no autorizada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: Rol o condición de negocio no autorizada
+        '404':
+          description: Recurso no encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: Recurso no encontrado
+        '409':
+          description: Conflicto, duplicado o estado incompatible
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: Conflicto, duplicado o estado incompatible
+        '413':
+          description: Solicitud demasiado grande
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: Solicitud demasiado grande
+        '500':
+          description: Error interno
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: Error interno
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssignmentInput'
+            example:
+              clinic: '111111111111111111111111'
+              specialist: '222222222222222222222222'
+  /horarios:
+    get:
+      summary: 'Administrador: todos; especialista: propios'
+      responses:
+        '200':
+          description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Schedule'
+        '401':
+          description: Credenciales o sesión inválidas
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: Credenciales o sesión inválidas
+        '403':
+          description: Rol o condición de negocio no autorizada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: Rol o condición de negocio no autorizada
+        '500':
+          description: Error interno
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: Error interno
+    post:
+      summary: 'Especialista: agregar horario futuro no superpuesto'
+      responses:
+        '201':
+          description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Schedule'
+        '400':
+          description: Datos inválidos
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: Datos inválidos
+        '401':
+          description: Credenciales o sesión inválidas
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: Credenciales o sesión inválidas
+        '403':
+          description: Rol o condición de negocio no autorizada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: Rol o condición de negocio no autorizada
+        '404':
+          description: Recurso no encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: Recurso no encontrado
+        '409':
+          description: Conflicto, duplicado o estado incompatible
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: Conflicto, duplicado o estado incompatible
+        '413':
+          description: Solicitud demasiado grande
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: Solicitud demasiado grande
+        '500':
+          description: Error interno
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: Error interno
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ScheduleInput'
+            example:
+              clinic: '111111111111111111111111'
+              date: '2027-01-15'
+              start: 08:00
+              end: '10:00'
+              duration: 20
+  /pagos:
+    get:
+      summary: 'Administrador: todos; afiliado: propios'
+      responses:
+        '200':
+          description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Payment'
+        '401':
+          description: Credenciales o sesión inválidas
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: Credenciales o sesión inválidas
+        '403':
+          description: Rol o condición de negocio no autorizada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: Rol o condición de negocio no autorizada
+        '500':
+          description: Error interno
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: Error interno
+    post:
+      summary: 'Afiliado aprobado: presentar comprobante del mes'
+      responses:
+        '201':
+          description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Payment'
+        '400':
+          description: Datos inválidos
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: Datos inválidos
+        '401':
+          description: Credenciales o sesión inválidas
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: Credenciales o sesión inválidas
+        '403':
+          description: Rol o condición de negocio no autorizada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: Rol o condición de negocio no autorizada
+        '409':
+          description: Conflicto, duplicado o estado incompatible
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: Conflicto, duplicado o estado incompatible
+        '413':
+          description: Solicitud demasiado grande
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: Solicitud demasiado grande
+        '500':
+          description: Error interno
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: Error interno
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PaymentInput'
+            example:
+              reference: REF-DEMO
+              amount: 25
+              proof: data:application/pdf;base64,QQ==
+  /pagos/{id}/comprobante:
+    get:
+      summary: 'Administrador: recuperar comprobante'
+      responses:
+        '200':
+          description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Proof'
+        '400':
+          description: Datos inválidos
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: Datos inválidos
+        '401':
+          description: Credenciales o sesión inválidas
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: Credenciales o sesión inválidas
+        '403':
+          description: Rol o condición de negocio no autorizada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: Rol o condición de negocio no autorizada
+        '404':
+          description: Recurso no encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: Recurso no encontrado
+        '500':
+          description: Error interno
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: Error interno
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: *id001
+  /pagos/{id}:
+    patch:
+      summary: 'Administrador: resolver pago pendiente'
+      responses:
+        '200':
+          description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Payment'
+        '400':
+          description: Datos inválidos
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: Datos inválidos
+        '401':
+          description: Credenciales o sesión inválidas
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: Credenciales o sesión inválidas
+        '403':
+          description: Rol o condición de negocio no autorizada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: Rol o condición de negocio no autorizada
+        '409':
+          description: Conflicto, duplicado o estado incompatible
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: Conflicto, duplicado o estado incompatible
+        '413':
+          description: Solicitud demasiado grande
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: Solicitud demasiado grande
+        '500':
+          description: Error interno
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: Error interno
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Decision'
+            example: *id002
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: *id001
+  /disponibilidad:
+    get:
+      summary: 'Afiliado aprobado: consultar turnos libres'
+      description: Excluye turnos pasados y cruces con citas del especialista o del afiliado.
+      responses:
+        '200':
+          description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Slot'
+        '400':
+          description: Datos inválidos
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: Datos inválidos
+        '401':
+          description: Credenciales o sesión inválidas
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: Credenciales o sesión inválidas
+        '403':
+          description: Rol o condición de negocio no autorizada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: Rol o condición de negocio no autorizada
+        '404':
+          description: Recurso no encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: Recurso no encontrado
+        '500':
+          description: Error interno
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: Error interno
+      parameters:
+      - name: clinic
+        in: query
+        required: true
+        schema: *id001
+      - name: specialist
+        in: query
+        required: true
+        schema: *id001
+      - name: date
+        in: query
+        required: true
+        schema: &id009
+          type: string
+          format: date
+  /citas:
+    post:
+      summary: 'Afiliado aprobado y cubierto: reservar turno'
+      responses:
+        '201':
+          description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Appointment'
+        '400':
+          description: Datos inválidos
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: Datos inválidos
+        '401':
+          description: Credenciales o sesión inválidas
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: Credenciales o sesión inválidas
+        '403':
+          description: Rol o condición de negocio no autorizada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: Rol o condición de negocio no autorizada
+        '404':
+          description: Recurso no encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: Recurso no encontrado
+        '409':
+          description: Conflicto, duplicado o estado incompatible
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: Conflicto, duplicado o estado incompatible
+        '413':
+          description: Solicitud demasiado grande
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: Solicitud demasiado grande
+        '500':
+          description: Error interno
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: Error interno
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AppointmentInput'
+            example:
+              clinic: '111111111111111111111111'
+              specialist: '222222222222222222222222'
+              date: '2027-01-15'
+              start: 08:00
+    get:
+      summary: Consultar citas según rol
+      responses:
+        '200':
+          description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Appointment'
+        '401':
+          description: Credenciales o sesión inválidas
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: Credenciales o sesión inválidas
+        '403':
+          description: Rol o condición de negocio no autorizada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: Rol o condición de negocio no autorizada
+        '500':
+          description: Error interno
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: Error interno
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      description: Token opaco de sesión
+  schemas:
+    Error:
+      type: object
+      properties:
+        error: &id003
+          type: string
+      required:
+      - error
+    Register:
+      type: object
+      properties:
+        name: *id003
+        cedula:
+          type: string
+          pattern: ^[0-9]{10}$
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          minLength: 8
+      required:
+      - name
+      - cedula
+      - email
+      - password
+    Login:
+      type: object
+      properties:
+        email: *id003
+        password: *id003
+      required:
+      - email
+      - password
+    Session:
+      type: object
+      properties:
+        token: *id003
+        role: *id003
+        status: &id004
+          type: string
+          enum:
+          - pendiente
+          - aprobado
+          - rechazado
+      required:
+      - token
+      - role
+      - status
+    Account:
+      type: object
+      properties:
+        _id: *id001
+        createdAt: &id006
+          type: string
+          format: date-time
+        updatedAt: &id007
+          type: string
+          format: date-time
+        name: *id003
+        email: *id003
+        cedula: *id003
+        role: *id003
+        status: *id004
+        specialty: *id003
+    ClinicInput:
+      type: object
+      properties:
+        name: *id003
+        address: *id003
+        start: &id005
+          type: string
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+        end: *id005
+      required:
+      - name
+      - address
+      - start
+      - end
+    Clinic:
+      type: object
+      properties:
+        _id: *id001
+        createdAt: *id006
+        updatedAt: *id007
+        name: *id003
+        address: *id003
+        start: &id008
+          type: number
+        end: *id008
+        active:
+          type: boolean
+    SpecialistInput:
+      type: object
+      properties:
+        name: *id003
+        email: *id003
+        password: *id003
+        specialty: *id003
+      required:
+      - name
+      - email
+      - password
+      - specialty
+    Specialist:
+      type: object
+      properties:
+        _id: *id001
+        createdAt: *id006
+        updatedAt: *id007
+        name: *id003
+        specialty: *id003
+        clinics:
+          type: array
+          items: *id001
+    AssignmentInput:
+      type: object
+      properties:
+        clinic: *id001
+        specialist: *id001
+      required:
+      - clinic
+      - specialist
+    Assignment:
+      type: object
+      properties:
+        _id: *id001
+        createdAt: *id006
+        updatedAt: *id007
+        clinic: *id001
+        specialist: *id001
+    ScheduleInput:
+      type: object
+      properties:
+        clinic: *id001
+        date: *id009
+        start: *id005
+        end: *id005
+        duration:
+          type: integer
+          minimum: 5
+          maximum: 120
+      required:
+      - clinic
+      - date
+      - start
+      - end
+      - duration
+    Schedule:
+      type: object
+      properties:
+        _id: *id001
+        createdAt: *id006
+        updatedAt: *id007
+        specialist: *id001
+        date: *id009
+        ranges:
+          type: array
+          items:
+            type: object
+            properties:
+              clinic: *id001
+              start: *id008
+              end: *id008
+              duration: *id008
+            required:
+            - clinic
+            - start
+            - end
+            - duration
+    PaymentInput:
+      type: object
+      properties:
+        reference: *id003
+        amount:
+          type: number
+          minimum: 0.01
+          maximum: 100000
+          multipleOf: 0.01
+        proof:
+          type: string
+          description: Data URL PDF, PNG o JPEG en base64. La API acepta hasta 1 000 000
+            de bytes decodificados; valida el MIME declarado y no inspecciona el archivo.
+      required:
+      - reference
+      - amount
+      - proof
+    Payment:
+      type: object
+      properties:
+        _id: *id001
+        createdAt: *id006
+        updatedAt: *id007
+        user: *id001
+        period: *id003
+        reference: *id003
+        amount: *id008
+        status: *id004
+        reviewedBy: *id001
+    Decision:
+      type: object
+      properties:
+        status:
+          type: string
+          enum:
+          - aprobado
+          - rechazado
+      required:
+      - status
+    AppointmentInput:
+      type: object
+      properties:
+        clinic: *id001
+        specialist: *id001
+        date: *id009
+        start: *id005
+      required:
+      - clinic
+      - specialist
+      - date
+      - start
+    Appointment:
+      type: object
+      properties:
+        _id: *id001
+        createdAt: *id006
+        updatedAt: *id007
+        user: *id001
+        specialist: *id001
+        clinic: *id001
+        date: *id009
+        start: *id008
+        end: *id008
+        status: *id003
+    Slot:
+      type: object
+      properties:
+        start: *id005
+        end: *id005
+      required:
+      - start
+      - end
+    Proof:
+      type: object
+      properties:
+        proof: *id003
+      required:
+      - proof
+    Ok:
+      type: object
+      properties:
+        ok:
+          type: boolean
+      required:
+      - ok
